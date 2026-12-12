@@ -28,6 +28,8 @@ public interface IProductRepository
     Task<ProductModeration> GetOrCreateModerationAsync(int productId);
     Task<List<CategoryDto>> GetCategoriesAsync();
     Task<Category?> GetCategoryByIdAsync(int id);
+    Task<bool> CategoryNameExistsAsync(string name, int exceptId);
+    Task<bool> CategoryInUseAsync(int id);
     Task AddCategoryAsync(Category category);
     Task DeleteCategoryAsync(Category category);
     Task SaveChangesAsync();

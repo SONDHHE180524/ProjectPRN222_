@@ -1,0 +1,17 @@
+@model UserListItemDto
+@if (Model.IsLocked)
+{
+    <span class="badge text-bg-danger">Đã khóa</span>
+}
+@if (Model.ApprovalStatus == ApprovalStatuses.Pending)
+{
+    <span class="badge text-bg-warning">Chờ duyệt</span>
+}
+else if (Model.ApprovalStatus == ApprovalStatuses.Approved)
+{
+    <span class="badge text-bg-success">Đã duyệt</span>
+}
+else
+{
+    <span class="badge text-bg-secondary">Đã từ chối</span>
+}

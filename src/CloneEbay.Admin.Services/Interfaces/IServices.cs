@@ -53,6 +53,7 @@ public interface IProductModerationService
     Task<ServiceResult> ModerateProductAsync(int adminId, int productId, string newStatus, string? reason, string? ipAddress);
     Task<List<CategoryDto>> GetCategoriesAsync();
     Task<ServiceResult> AddCategoryAsync(int adminId, string name, string? ipAddress);
+    Task<ServiceResult> RenameCategoryAsync(int adminId, int categoryId, string name, string? ipAddress);
     Task<ServiceResult> DeleteCategoryAsync(int adminId, int categoryId, string? ipAddress);
 }
 

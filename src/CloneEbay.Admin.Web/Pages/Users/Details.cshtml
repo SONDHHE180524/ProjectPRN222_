@@ -1,0 +1,73 @@
+@page "{id:int}"
+@model DetailsModel
+@{
+    ViewData["Title"] = "Chi tiết tài khoản";
+    var user = Model.Item;
+}
+<a class="d-inline-block mb-3" href="@Model.ReturnUrl">← Danh sách người dùng</a>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <section class="card border-0 shadow-sm p-4 mb-4">
+            <div class="d-flex flex-wrap justify-content-between">
+                <h4>@user.Username <small class="text-muted">#@user.Id</small></h4>
+                <div><partial name="_UserStatus" model="user" /></div>
+            </div>
+            <p>@user.Email · @(user.Role == "Seller" ? "Người bán" : "Người mua")</p>
+            @if (user.StoreName != null)
+            {
+                <p>Cửa hàng <strong>@user.StoreName</strong></p>
+            }
+            @if (user.SellerPositiveRate.HasValue)
+            {
+                <p>Phản hồi tích cực <strong>@user.SellerPositiveRate.Value.ToString("0.##")%</strong></p>
+            }
+            <p>Ngày đăng ký @(user.RegisteredAt == default ? "chưa cập nhật" : user.RegisteredAt.ToString("dd/MM/yyyy HH:mm"))</p>
+            <h6 class="border-top pt-3">Địa chỉ giao hàng (@user.Addresses.Count)</h6>
+            @foreach (var address in user.Addresses)
+            {
+                <div class="mb-2">@address.FullName · @address.Phone @(address.IsDefault ? "(Mặc định)" : "")
+                    <div class="text-muted">@address.Street, @address.City, @address.Country</div>
+                </div>
+            }
+        </section>
+        <section class="card border-0 shadow-sm p-4">
+            <h5>Đơn gần nhất <small class="text-muted">(@user.OrderCount đơn tổng cộng)</small></h5>
+            @if (user.RecentOrders.Count == 0)
+            {
+                <span class="text-muted">Chưa có đơn hàng.</span>
+            }
+            @foreach (var order in user.RecentOrders)
+            {
+                <div class="d-flex gap-3 flex-wrap border-top py-2">
+                    <strong>#@order.Id</strong> @order.OrderDate?.ToString("dd/MM/yyyy") · @order.Status
+                    <span class="ms-auto">@order.TotalPrice.ToString("N2")</span>
+                </div>
+            }
+        </section>
+    </div>
+    <div class="col-lg-5">
+        <form method="post" class="card border-0 shadow-sm p-4">
+            <input type="hidden" asp-for="ReturnUrl" />
+            <h5>Kiểm duyệt tài khoản</h5>
+            @if (user.ModeratedAt.HasValue)
+            {
+                <p class="small text-muted">Cập nhật bởi @user.ModeratedByName · @user.ModeratedAt.Value.ToString("dd/MM/yyyy HH:mm")</p>
+            }
+            @if (user.IsLocked)
+            {
+                <p class="alert alert-danger text-break">Lý do khóa<br />@user.LockReason</p>
+                <button name="operation" value="Unlock" class="btn btn-primary">Mở khóa tài khoản</button>
+            }
+            else
+            {
+                @if (user.ApprovalStatus == ApprovalStatuses.Pending)
+                {
+                    <button name="operation" value="Approve" formnovalidate class="btn btn-success mb-4">Duyệt tài khoản</button>
+                }
+                <label for="reason" class="form-label">Lý do khóa</label>
+                <textarea id="reason" name="reason" class="form-control mb-3" maxlength="500" required rows="3"></textarea>
+                <button name="operation" value="Lock" class="btn btn-outline-danger" onclick="return confirm('Khóa tài khoản này?')">Khóa tài khoản</button>
+            }
+        </form>
+    </div>
+</div>

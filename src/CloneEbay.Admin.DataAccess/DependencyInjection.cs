@@ -18,7 +18,8 @@ public static class DependencyInjection
             options.UseSqlServer(connStr));
 
         // TODO (Cac thanh vien dang ky Repository cua module minh tai day):
-        // services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IProductRepository, ProductRepository>();
 
         // TV1 (Auth/Security): admin repository + audit log repository (audit log needed by auth flow)
         services.AddScoped<IAdminRepository, AdminRepository>();
