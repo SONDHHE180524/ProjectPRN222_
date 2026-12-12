@@ -1,0 +1,60 @@
+@page
+@model CloneEbay.Admin.Web.Pages.Account.Setup2FaModel
+@{
+    ViewData["Title"] = "Cài đặt bảo mật 2FA";
+}
+
+<div class="card table-card" style="max-width: 680px;">
+    <div class="card-header bg-white py-3">
+        <h5 class="mb-0 fw-semibold"><i class="bi bi-qr-code-scan me-2 text-primary"></i>Xác minh 2 lớp (Google Authenticator)</h5>
+    </div>
+    <div class="card-body">
+        @if (Model.Setup != null)
+        {
+            <div class="mb-3">
+                Trạng thái hiện tại:
+                @if (Model.Setup.IsEnabled)
+                {
+                    <span class="badge bg-success">Đang BẬT 2FA</span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary">Đang TẮT (Chỉ cho phép từ IP nội bộ)</span>
+                }
+            </div>
+
+            <div class="row align-items-center g-4">
+                <div class="col-md-5 text-center">
+                    <img src="data:image/png;base64,@Model.Setup.QrCodeBase64" alt="2FA QR Code" class="img-fluid border rounded p-2 bg-white" style="max-width: 210px;" />
+                </div>
+                <div class="col-md-7">
+                    <p class="small text-muted mb-2">
+                        Quét mã QR bằng ứng dụng <strong>Google Authenticator</strong> hoặc nhập mã bí mật thủ công:
+                    </p>
+                    <div class="p-2 bg-light border rounded mb-3">
+                        <code class="fs-6">@Model.Setup.SecretKey</code>
+                    </div>
+
+                    @if (!Model.Setup.IsEnabled)
+                    {
+                        <form method="post" asp-page-handler="Enable">
+                            <input type="hidden" name="secret" value="@Model.Setup.SecretKey" />
+                            <div class="input-group">
+                                <input type="text" name="code" class="form-control" placeholder="Nhập mã 6 số để kích hoạt" maxlength="6" required />
+                                <button type="submit" class="btn btn-primary">Kích hoạt 2FA</button>
+                            </div>
+                        </form>
+                    }
+                    else
+                    {
+                        <form method="post" asp-page-handler="Disable">
+                            <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Bạn chắc chắn muốn tắt 2FA?')">
+                                Tắt xác minh 2FA
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>

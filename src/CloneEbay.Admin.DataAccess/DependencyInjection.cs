@@ -1,4 +1,6 @@
 using CloneEbay.Admin.DataAccess.Context;
+using CloneEbay.Admin.DataAccess.Repositories.Implementations;
+using CloneEbay.Admin.DataAccess.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,6 +19,10 @@ public static class DependencyInjection
 
         // TODO (Cac thanh vien dang ky Repository cua module minh tai day):
         // services.AddScoped<IUserRepository, UserRepository>();
+
+        // TV1 (Auth/Security): admin repository + audit log repository (audit log needed by auth flow)
+        services.AddScoped<IAdminRepository, AdminRepository>();
+        services.AddScoped<IAuditLogRepository, AuditLogRepository>();
 
         return services;
     }
