@@ -1,0 +1,22 @@
+@page
+@model ErrorModel
+@{
+    ViewData["Title"] = "Thông báo hệ thống";
+}
+
+<div class="card border-0 shadow-sm mx-auto mt-5" style="max-width: 560px;">
+    <div class="card-body text-center p-5">
+        <i class="bi bi-exclamation-triangle text-warning" style="font-size: 3rem;"></i>
+        <h4 class="mt-3 fw-bold">Đã có sự cố xảy ra</h4>
+        <p class="text-muted">
+            Hệ thống không thể hoàn tất thao tác vừa rồi. Vui lòng thử lại hoặc liên hệ SuperAdmin để kiểm tra.
+        </p>
+        @if (Model.ShowRequestId)
+        {
+            <p class="small text-muted">Mã tra cứu: <code>@Model.RequestId</code></p>
+        }
+        <a asp-page="/Index" class="btn btn-primary mt-2">
+            <i class="bi bi-house me-1"></i>Quay về Dashboard
+        </a>
+    </div>
+</div>
