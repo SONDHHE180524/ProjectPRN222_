@@ -1,0 +1,29 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Danh mục sản phẩm";
+}
+<form method="post" asp-page-handler="Add" class="card border-0 shadow-sm p-3 mb-4">
+    <label for="newName" class="form-label fw-semibold">Thêm danh mục</label>
+    <div class="input-group">
+        <input class="form-control" id="newName" name="name" required maxlength="100" placeholder="Tên danh mục mới" />
+        <button class="btn btn-primary">Thêm mới</button>
+    </div>
+</form>
+<section class="card border-0 shadow-sm p-3">
+    <h5>@Model.Categories.Count danh mục</h5>
+    <p class="text-muted">Chỉ có thể xóa danh mục trống. Số lượng bao gồm cả sản phẩm đã ẩn và đã xóa mềm.</p>
+    @foreach (var category in Model.Categories)
+    {
+        <div class="d-flex flex-wrap align-items-center border-top py-3 gap-3">
+            <form method="post" asp-page-handler="Rename" asp-route-id="@category.Id" class="d-flex flex-grow-1 gap-2">
+                <input name="name" value="@category.Name" aria-label="Tên danh mục @category.Id" maxlength="100" required class="form-control" />
+                <button class="btn btn-outline-primary text-nowrap">Đổi tên</button>
+            </form>
+            <a asp-page="/Products/Index" asp-route-categoryId="@category.Id">@category.ProductCount sản phẩm</a>
+            <form method="post" asp-page-handler="Delete" asp-route-id="@category.Id" onsubmit="return confirm('Xóa vĩnh viễn danh mục trống này?')">
+                <button class="btn btn-outline-danger" disabled="@(category.ProductCount != 0)">Xóa</button>
+            </form>
+        </div>
+    }
+</section>

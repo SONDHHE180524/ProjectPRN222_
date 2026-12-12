@@ -1,0 +1,52 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Quản lý người dùng";
+    var results = Model.Results;
+    var returnUrl = Request.Path + Request.QueryString.ToString();
+}
+<form method="get" class="card border-0 shadow-sm p-3 mb-4">
+    <div class="row g-2 align-items-end">
+        <div class="col-lg"><label asp-for="Search" class="form-label">Tên hoặc email</label>
+            <input asp-for="Search" type="search" class="form-control" maxlength="150" placeholder="Nhập từ khóa" /></div>
+        <div class="col-lg-2"><label asp-for="Role" class="form-label">Vai trò</label>
+            <select asp-for="Role" class="form-select"><option value="">Tất cả</option>
+                <option value="Buyer">Người mua</option><option value="Seller">Người bán</option>
+            </select></div>
+        <div class="col-lg-2"><label asp-for="Status" class="form-label">Trạng thái</label>
+            <select asp-for="Status" class="form-select"><option value="">Tất cả</option>
+                <option value="Pending">Chờ duyệt</option><option value="Approved">Đã duyệt</option>
+                <option value="Rejected">Đã từ chối</option><option value="Locked">Đã khóa</option>
+            </select></div>
+        <div class="col-auto"><button class="btn btn-primary">Lọc</button> <a asp-page="Index" class="btn btn-outline-secondary">Đặt lại</a></div>
+    </div>
+</form>
+<div class="card border-0 shadow-sm p-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <strong>@results.TotalCount tài khoản</strong>
+        <a asp-page="Index" asp-route-status="Pending">Xem tài khoản chờ duyệt</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light"><tr><th>Tài khoản</th><th>Vai trò</th><th>Ngày đăng ký</th><th>Đơn hàng</th><th>Trạng thái</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var item in results.Items)
+            {
+                <tr>
+                    <td><strong>@item.Username</strong><div class="small text-muted">@item.Email</div></td>
+                    <td>@(item.Role == "Seller" ? "Người bán" : "Người mua")</td>
+                    <td>@(item.RegisteredAt == default ? "—" : item.RegisteredAt.ToString("dd/MM/yyyy"))</td>
+                    <td>@item.OrderCount</td>
+                    <td><partial name="_UserStatus" model="item" /></td>
+                    <td class="text-end"><a class="btn btn-sm btn-outline-primary text-nowrap" asp-page="Details" asp-route-id="@item.Id" asp-route-returnUrl="@returnUrl">Chi tiết</a></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    @if (results.Items.Count == 0)
+    {
+        <p class="text-center text-muted py-4">Không có kết quả trên trang này. <a asp-page="Index">Xem tất cả</a></p>
+    }
+    <partial name="_Pagination" model="(results.PageNumber, results.TotalPages, results.TotalCount)" />
+</div>
