@@ -1,0 +1,20 @@
+@model (int PageNumber, int TotalPages, int TotalCount)
+@if (Model.TotalPages > 1)
+{
+    var queryDict = Context.Request.Query
+        .Where(k => !string.Equals(k.Key, "PageNumber", StringComparison.OrdinalIgnoreCase))
+        .ToDictionary(k => k.Key, v => v.Value.ToString());
+
+    <nav aria-label="Phân trang" class="d-flex justify-content-between align-items-center mt-3">
+        <small class="text-muted">Trang <strong>@Model.PageNumber</strong> / @Model.TotalPages (Tổng: @Model.TotalCount bản ghi)</small>
+        <ul class="pagination pagination-sm mb-0">
+            @for (int i = 1; i <= Model.TotalPages; i++)
+            {
+                var routeData = new Dictionary<string, string>(queryDict) { ["PageNumber"] = i.ToString() };
+                <li class="page-item @(i == Model.PageNumber ? "active" : "")">
+                    <a class="page-link" asp-all-route-data="routeData">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}
