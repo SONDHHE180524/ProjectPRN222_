@@ -1,0 +1,721 @@
+using System;
+using System.Collections.Generic;
+using CloneEbay.Admin.BusinessObjects.Entities;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+
+namespace CloneEbay.Admin.DataAccess.Context;
+
+public partial class CloneEbayDbContext : DbContext, IDataProtectionKeyContext
+{
+    public CloneEbayDbContext(DbContextOptions<CloneEbayDbContext> options)
+        : base(options)
+    {
+    }
+
+    public virtual DbSet<Address> Addresses { get; set; }
+
+    public virtual DbSet<AdminAccountProfile> AdminAccountProfiles { get; set; }
+
+    public virtual DbSet<Bid> Bids { get; set; }
+
+    public virtual DbSet<Category> Categories { get; set; }
+
+    public virtual DbSet<Coupon> Coupons { get; set; }
+
+    public virtual DbSet<Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey> DataProtectionKeys { get; set; }
+
+    public virtual DbSet<Dispute> Disputes { get; set; }
+
+    public virtual DbSet<DisputeAssignment> DisputeAssignments { get; set; }
+
+    public virtual DbSet<Feedback> Feedbacks { get; set; }
+
+    public virtual DbSet<Inventory> Inventories { get; set; }
+
+    public virtual DbSet<Message> Messages { get; set; }
+
+    public virtual DbSet<OrderItem> OrderItems { get; set; }
+
+    public virtual DbSet<OrderTable> OrderTables { get; set; }
+
+    public virtual DbSet<Payment> Payments { get; set; }
+
+    public virtual DbSet<Product> Products { get; set; }
+
+    public virtual DbSet<ProductModeration> ProductModerations { get; set; }
+
+    public virtual DbSet<ReturnRequest> ReturnRequests { get; set; }
+
+    public virtual DbSet<Review> Reviews { get; set; }
+
+    public virtual DbSet<ReviewModeration> ReviewModerations { get; set; }
+
+    public virtual DbSet<SensitiveAuditLog> SensitiveAuditLogs { get; set; }
+
+    public virtual DbSet<ShippingInfo> ShippingInfos { get; set; }
+
+    public virtual DbSet<Store> Stores { get; set; }
+
+    public virtual DbSet<SystemAnnouncement> SystemAnnouncements { get; set; }
+
+    public virtual DbSet<User> Users { get; set; }
+
+    public virtual DbSet<UserModeration> UserModerations { get; set; }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Address>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__Address__3213E83F84CE88C0");
+
+            entity.ToTable("Address");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.City)
+                .HasMaxLength(50)
+                .HasColumnName("city");
+            entity.Property(e => e.Country)
+                .HasMaxLength(50)
+                .HasColumnName("country");
+            entity.Property(e => e.FullName)
+                .HasMaxLength(100)
+                .HasColumnName("fullName");
+            entity.Property(e => e.IsDefault).HasColumnName("isDefault");
+            entity.Property(e => e.Phone)
+                .HasMaxLength(20)
+                .HasColumnName("phone");
+            entity.Property(e => e.State)
+                .HasMaxLength(50)
+                .HasColumnName("state");
+            entity.Property(e => e.Street)
+                .HasMaxLength(100)
+                .HasColumnName("street");
+            entity.Property(e => e.UserId).HasColumnName("userId");
+
+            entity.HasOne(d => d.User).WithMany(p => p.Addresses)
+                .HasForeignKey(d => d.UserId)
+                .HasConstraintName("FK__Address__userId__3A81B327");
+        });
+
+        modelBuilder.Entity<AdminAccountProfile>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__AdminAcc__3213E83F0A0AADE3");
+
+            entity.ToTable("AdminAccountProfile");
+
+            entity.HasIndex(e => e.UserId, "UQ__AdminAcc__CB9A1CFE01CA0394").IsUnique();
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.AdminType)
+                .HasMaxLength(20)
+                .HasColumnName("adminType");
+            entity.Property(e => e.AllowedIps)
+                .HasMaxLength(255)
+                .HasColumnName("allowedIps");
+            entity.Property(e => e.IsTwoFactorEnabled).HasColumnName("isTwoFactorEnabled");
+            entity.Property(e => e.LastLoginAt)
+                .HasColumnType("datetime")
+                .HasColumnName("lastLoginAt");
+            entity.Property(e => e.LastLoginIp)
+                .HasMaxLength(50)
+                .HasColumnName("lastLoginIp");
+            entity.Property(e => e.TwoFactorSecret)
+                .HasMaxLength(100)
+                .HasColumnName("twoFactorSecret");
+            entity.Property(e => e.UserId).HasColumnName("userId");
+
+            entity.HasOne(d => d.User).WithOne(p => p.AdminAccountProfile)
+                .HasForeignKey<AdminAccountProfile>(d => d.UserId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK__AdminAcco__userI__70DDC3D8");
+        });
+
+        modelBuilder.Entity<Bid>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__Bid__3213E83FDA7FF0D0");
+
+            entity.ToTable("Bid");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.Amount)
+                .HasColumnType("decimal(10, 2)")
+                .HasColumnName("amount");
+            entity.Property(e => e.BidTime)
+                .HasColumnType("datetime")
+                .HasColumnName("bidTime");
+            entity.Property(e => e.BidderId).HasColumnName("bidderId");
+            entity.Property(e => e.ProductId).HasColumnName("productId");
+
+            entity.HasOne(d => d.Bidder).WithMany(p => p.Bids)
+                .HasForeignKey(d => d.BidderId)
+                .HasConstraintName("FK__Bid__bidderId__5629CD9C");
+
+            entity.HasOne(d => d.Product).WithMany(p => p.Bids)
+                .HasForeignKey(d => d.ProductId)
+                .HasConstraintName("FK__Bid__productId__5535A963");
+        });
+
+        modelBuilder.Entity<Category>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__Category__3213E83FA3F01B37");
+
+            entity.ToTable("Category");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.Name)
+                .HasMaxLength(100)
+                .HasColumnName("name");
+        });
+
+        modelBuilder.Entity<Coupon>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__Coupon__3213E83F327F4214");
+
+            entity.ToTable("Coupon");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.Code)
+                .HasMaxLength(50)
+                .HasColumnName("code");
+            entity.Property(e => e.DiscountPercent)
+                .HasColumnType("decimal(5, 2)")
+                .HasColumnName("discountPercent");
+            entity.Property(e => e.EndDate)
+                .HasColumnType("datetime")
+                .HasColumnName("endDate");
+            entity.Property(e => e.MaxUsage).HasColumnName("maxUsage");
+            entity.Property(e => e.ProductId).HasColumnName("productId");
+            entity.Property(e => e.StartDate)
+                .HasColumnType("datetime")
+                .HasColumnName("startDate");
+
+            entity.HasOne(d => d.Product).WithMany(p => p.Coupons)
+                .HasForeignKey(d => d.ProductId)
+                .HasConstraintName("FK__Coupon__productI__60A75C0F");
+        });
+
+        modelBuilder.Entity<Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__DataProt__3214EC075815C646");
+        });
+
+        modelBuilder.Entity<Dispute>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__Dispute__3213E83FBDEA5121");
+
+            entity.ToTable("Dispute");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.Description).HasColumnName("description");
+            entity.Property(e => e.OrderId).HasColumnName("orderId");
+            entity.Property(e => e.RaisedBy).HasColumnName("raisedBy");
+            entity.Property(e => e.Resolution).HasColumnName("resolution");
+            entity.Property(e => e.Status)
+                .HasMaxLength(20)
+                .HasColumnName("status");
+
+            entity.HasOne(d => d.Order).WithMany(p => p.Disputes)
+                .HasForeignKey(d => d.OrderId)
+                .HasConstraintName("FK__Dispute__orderId__693CA210");
+
+            entity.HasOne(d => d.RaisedByNavigation).WithMany(p => p.Disputes)
+                .HasForeignKey(d => d.RaisedBy)
+                .HasConstraintName("FK__Dispute__raisedB__6A30C649");
+        });
+
+        modelBuilder.Entity<DisputeAssignment>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__DisputeA__3213E83F43E8C428");
+
+            entity.ToTable("DisputeAssignment");
+
+            entity.HasIndex(e => e.DisputeId, "UQ__DisputeA__BC97D4F19F585F98").IsUnique();
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.AdminNotes).HasColumnName("adminNotes");
+            entity.Property(e => e.AssignedAdminId).HasColumnName("assignedAdminId");
+            entity.Property(e => e.AssignedAt)
+                .HasColumnType("datetime")
+                .HasColumnName("assignedAt");
+            entity.Property(e => e.AssignedByAdminId).HasColumnName("assignedByAdminId");
+            entity.Property(e => e.CreatedAt)
+                .HasDefaultValueSql("(getdate())")
+                .HasColumnType("datetime")
+                .HasColumnName("createdAt");
+            entity.Property(e => e.DisputeId).HasColumnName("disputeId");
+            entity.Property(e => e.ResolvedAt)
+                .HasColumnType("datetime")
+                .HasColumnName("resolvedAt");
+
+            entity.HasOne(d => d.AssignedAdmin).WithMany(p => p.DisputeAssignmentAssignedAdmins)
+                .HasForeignKey(d => d.AssignedAdminId)
+                .HasConstraintName("FK__DisputeAs__assig__09A971A2");
+
+            entity.HasOne(d => d.AssignedByAdmin).WithMany(p => p.DisputeAssignmentAssignedByAdmins)
+                .HasForeignKey(d => d.AssignedByAdminId)
+                .HasConstraintName("FK__DisputeAs__assig__0A9D95DB");
+
+            entity.HasOne(d => d.Dispute).WithOne(p => p.DisputeAssignment)
+                .HasForeignKey<DisputeAssignment>(d => d.DisputeId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK__DisputeAs__dispu__08B54D69");
+        });
+
+        modelBuilder.Entity<Feedback>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__Feedback__3213E83F7EC49924");
+
+            entity.ToTable("Feedback");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.AverageRating)
+                .HasColumnType("decimal(3, 2)")
+                .HasColumnName("averageRating");
+            entity.Property(e => e.PositiveRate)
+                .HasColumnType("decimal(5, 2)")
+                .HasColumnName("positiveRate");
+            entity.Property(e => e.SellerId).HasColumnName("sellerId");
+            entity.Property(e => e.TotalReviews).HasColumnName("totalReviews");
+
+            entity.HasOne(d => d.Seller).WithMany(p => p.Feedbacks)
+                .HasForeignKey(d => d.SellerId)
+                .HasConstraintName("FK__Feedback__seller__66603565");
+        });
+
+        modelBuilder.Entity<Inventory>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__Inventor__3213E83F2F2419D2");
+
+            entity.ToTable("Inventory");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.LastUpdated)
+                .HasColumnType("datetime")
+                .HasColumnName("lastUpdated");
+            entity.Property(e => e.ProductId).HasColumnName("productId");
+            entity.Property(e => e.Quantity).HasColumnName("quantity");
+
+            entity.HasOne(d => d.Product).WithMany(p => p.Inventories)
+                .HasForeignKey(d => d.ProductId)
+                .HasConstraintName("FK__Inventory__produ__6383C8BA");
+        });
+
+        modelBuilder.Entity<Message>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__Message__3213E83FF02A213D");
+
+            entity.ToTable("Message");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.Content).HasColumnName("content");
+            entity.Property(e => e.ReceiverId).HasColumnName("receiverId");
+            entity.Property(e => e.SenderId).HasColumnName("senderId");
+            entity.Property(e => e.Timestamp)
+                .HasColumnType("datetime")
+                .HasColumnName("timestamp");
+
+            entity.HasOne(d => d.Receiver).WithMany(p => p.MessageReceivers)
+                .HasForeignKey(d => d.ReceiverId)
+                .HasConstraintName("FK__Message__receive__5DCAEF64");
+
+            entity.HasOne(d => d.Sender).WithMany(p => p.MessageSenders)
+                .HasForeignKey(d => d.SenderId)
+                .HasConstraintName("FK__Message__senderI__5CD6CB2B");
+        });
+
+        modelBuilder.Entity<OrderItem>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__OrderIte__3213E83FA7E2B816");
+
+            entity.ToTable("OrderItem");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.OrderId).HasColumnName("orderId");
+            entity.Property(e => e.ProductId).HasColumnName("productId");
+            entity.Property(e => e.Quantity).HasColumnName("quantity");
+            entity.Property(e => e.UnitPrice)
+                .HasColumnType("decimal(10, 2)")
+                .HasColumnName("unitPrice");
+
+            entity.HasOne(d => d.Order).WithMany(p => p.OrderItems)
+                .HasForeignKey(d => d.OrderId)
+                .HasConstraintName("FK__OrderItem__order__46E78A0C");
+
+            entity.HasOne(d => d.Product).WithMany(p => p.OrderItems)
+                .HasForeignKey(d => d.ProductId)
+                .HasConstraintName("FK__OrderItem__produ__47DBAE45");
+        });
+
+        modelBuilder.Entity<OrderTable>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__OrderTab__3213E83F7D285655");
+
+            entity.ToTable("OrderTable");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.AddressId).HasColumnName("addressId");
+            entity.Property(e => e.BuyerId).HasColumnName("buyerId");
+            entity.Property(e => e.OrderDate)
+                .HasColumnType("datetime")
+                .HasColumnName("orderDate");
+            entity.Property(e => e.Status)
+                .HasMaxLength(20)
+                .HasColumnName("status");
+            entity.Property(e => e.TotalPrice)
+                .HasColumnType("decimal(10, 2)")
+                .HasColumnName("totalPrice");
+
+            entity.HasOne(d => d.Address).WithMany(p => p.OrderTables)
+                .HasForeignKey(d => d.AddressId)
+                .HasConstraintName("FK__OrderTabl__addre__440B1D61");
+
+            entity.HasOne(d => d.Buyer).WithMany(p => p.OrderTables)
+                .HasForeignKey(d => d.BuyerId)
+                .HasConstraintName("FK__OrderTabl__buyer__4316F928");
+        });
+
+        modelBuilder.Entity<Payment>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__Payment__3213E83FDA9AE56E");
+
+            entity.ToTable("Payment");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.Amount)
+                .HasColumnType("decimal(10, 2)")
+                .HasColumnName("amount");
+            entity.Property(e => e.Method)
+                .HasMaxLength(50)
+                .HasColumnName("method");
+            entity.Property(e => e.OrderId).HasColumnName("orderId");
+            entity.Property(e => e.PaidAt)
+                .HasColumnType("datetime")
+                .HasColumnName("paidAt");
+            entity.Property(e => e.Status)
+                .HasMaxLength(20)
+                .HasColumnName("status");
+            entity.Property(e => e.UserId).HasColumnName("userId");
+
+            entity.HasOne(d => d.Order).WithMany(p => p.Payments)
+                .HasForeignKey(d => d.OrderId)
+                .HasConstraintName("FK__Payment__orderId__4AB81AF0");
+
+            entity.HasOne(d => d.User).WithMany(p => p.Payments)
+                .HasForeignKey(d => d.UserId)
+                .HasConstraintName("FK__Payment__userId__4BAC3F29");
+        });
+
+        modelBuilder.Entity<Product>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__Product__3213E83FCF2737B9");
+
+            entity.ToTable("Product");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.AuctionEndTime)
+                .HasColumnType("datetime")
+                .HasColumnName("auctionEndTime");
+            entity.Property(e => e.CategoryId).HasColumnName("categoryId");
+            entity.Property(e => e.Description).HasColumnName("description");
+            entity.Property(e => e.Images).HasColumnName("images");
+            entity.Property(e => e.IsAuction).HasColumnName("isAuction");
+            entity.Property(e => e.Price)
+                .HasColumnType("decimal(10, 2)")
+                .HasColumnName("price");
+            entity.Property(e => e.SellerId).HasColumnName("sellerId");
+            entity.Property(e => e.Title)
+                .HasMaxLength(255)
+                .HasColumnName("title");
+
+            entity.HasOne(d => d.Category).WithMany(p => p.Products)
+                .HasForeignKey(d => d.CategoryId)
+                .HasConstraintName("FK__Product__categor__3F466844");
+
+            entity.HasOne(d => d.Seller).WithMany(p => p.Products)
+                .HasForeignKey(d => d.SellerId)
+                .HasConstraintName("FK__Product__sellerI__403A8C7D");
+        });
+
+        modelBuilder.Entity<ProductModeration>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__ProductM__3213E83FD021F6E1");
+
+            entity.ToTable("ProductModeration");
+
+            entity.HasIndex(e => e.ProductId, "UQ__ProductM__2D10D16B073E7269").IsUnique();
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.ModeratedAt)
+                .HasColumnType("datetime")
+                .HasColumnName("moderatedAt");
+            entity.Property(e => e.ModeratedByAdminId).HasColumnName("moderatedByAdminId");
+            entity.Property(e => e.ModerationStatus)
+                .HasMaxLength(20)
+                .HasDefaultValue("Active")
+                .HasColumnName("moderationStatus");
+            entity.Property(e => e.ProductId).HasColumnName("productId");
+            entity.Property(e => e.ViolationReason)
+                .HasMaxLength(500)
+                .HasColumnName("violationReason");
+
+            entity.HasOne(d => d.ModeratedByAdmin).WithMany(p => p.ProductModerations)
+                .HasForeignKey(d => d.ModeratedByAdminId)
+                .HasConstraintName("FK__ProductMo__moder__7F2BE32F");
+
+            entity.HasOne(d => d.Product).WithOne(p => p.ProductModeration)
+                .HasForeignKey<ProductModeration>(d => d.ProductId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK__ProductMo__produ__7D439ABD");
+        });
+
+        modelBuilder.Entity<ReturnRequest>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__ReturnRe__3213E83F7E0AA525");
+
+            entity.ToTable("ReturnRequest");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.CreatedAt)
+                .HasColumnType("datetime")
+                .HasColumnName("createdAt");
+            entity.Property(e => e.OrderId).HasColumnName("orderId");
+            entity.Property(e => e.Reason).HasColumnName("reason");
+            entity.Property(e => e.Status)
+                .HasMaxLength(20)
+                .HasColumnName("status");
+            entity.Property(e => e.UserId).HasColumnName("userId");
+
+            entity.HasOne(d => d.Order).WithMany(p => p.ReturnRequests)
+                .HasForeignKey(d => d.OrderId)
+                .HasConstraintName("FK__ReturnReq__order__5165187F");
+
+            entity.HasOne(d => d.User).WithMany(p => p.ReturnRequests)
+                .HasForeignKey(d => d.UserId)
+                .HasConstraintName("FK__ReturnReq__userI__52593CB8");
+        });
+
+        modelBuilder.Entity<Review>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__Review__3213E83F307A3344");
+
+            entity.ToTable("Review");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.Comment).HasColumnName("comment");
+            entity.Property(e => e.CreatedAt)
+                .HasColumnType("datetime")
+                .HasColumnName("createdAt");
+            entity.Property(e => e.ProductId).HasColumnName("productId");
+            entity.Property(e => e.Rating).HasColumnName("rating");
+            entity.Property(e => e.ReviewerId).HasColumnName("reviewerId");
+
+            entity.HasOne(d => d.Product).WithMany(p => p.Reviews)
+                .HasForeignKey(d => d.ProductId)
+                .HasConstraintName("FK__Review__productI__59063A47");
+
+            entity.HasOne(d => d.Reviewer).WithMany(p => p.Reviews)
+                .HasForeignKey(d => d.ReviewerId)
+                .HasConstraintName("FK__Review__reviewer__59FA5E80");
+        });
+
+        modelBuilder.Entity<ReviewModeration>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__ReviewMo__3213E83F8D8E6708");
+
+            entity.ToTable("ReviewModeration");
+
+            entity.HasIndex(e => e.ReviewId, "UQ__ReviewMo__2ECD6E05C320A0CB").IsUnique();
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.IsHidden).HasColumnName("isHidden");
+            entity.Property(e => e.ModeratedAt)
+                .HasColumnType("datetime")
+                .HasColumnName("moderatedAt");
+            entity.Property(e => e.ModeratedByAdminId).HasColumnName("moderatedByAdminId");
+            entity.Property(e => e.ModerationNote)
+                .HasMaxLength(500)
+                .HasColumnName("moderationNote");
+            entity.Property(e => e.ReviewId).HasColumnName("reviewId");
+
+            entity.HasOne(d => d.ModeratedByAdmin).WithMany(p => p.ReviewModerations)
+                .HasForeignKey(d => d.ModeratedByAdminId)
+                .HasConstraintName("FK__ReviewMod__moder__04E4BC85");
+
+            entity.HasOne(d => d.Review).WithOne(p => p.ReviewModeration)
+                .HasForeignKey<ReviewModeration>(d => d.ReviewId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK__ReviewMod__revie__02FC7413");
+        });
+
+        modelBuilder.Entity<SensitiveAuditLog>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__Sensitiv__3213E83F2ADC94AD");
+
+            entity.ToTable("SensitiveAuditLog");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.ActionType)
+                .HasMaxLength(50)
+                .HasColumnName("actionType");
+            entity.Property(e => e.AdminId).HasColumnName("adminId");
+            entity.Property(e => e.CreatedAt)
+                .HasDefaultValueSql("(getdate())")
+                .HasColumnType("datetime")
+                .HasColumnName("createdAt");
+            entity.Property(e => e.EncryptedPayload).HasColumnName("encryptedPayload");
+            entity.Property(e => e.IpAddress)
+                .HasMaxLength(50)
+                .HasColumnName("ipAddress");
+            entity.Property(e => e.TargetEntity)
+                .HasMaxLength(50)
+                .HasColumnName("targetEntity");
+            entity.Property(e => e.TargetId).HasColumnName("targetId");
+
+            entity.HasOne(d => d.Admin).WithMany(p => p.SensitiveAuditLogs)
+                .HasForeignKey(d => d.AdminId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK__Sensitive__admin__0E6E26BF");
+        });
+
+        modelBuilder.Entity<ShippingInfo>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__Shipping__3213E83F59DA1505");
+
+            entity.ToTable("ShippingInfo");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.Carrier)
+                .HasMaxLength(100)
+                .HasColumnName("carrier");
+            entity.Property(e => e.EstimatedArrival)
+                .HasColumnType("datetime")
+                .HasColumnName("estimatedArrival");
+            entity.Property(e => e.OrderId).HasColumnName("orderId");
+            entity.Property(e => e.Status)
+                .HasMaxLength(50)
+                .HasColumnName("status");
+            entity.Property(e => e.TrackingNumber)
+                .HasMaxLength(100)
+                .HasColumnName("trackingNumber");
+
+            entity.HasOne(d => d.Order).WithMany(p => p.ShippingInfos)
+                .HasForeignKey(d => d.OrderId)
+                .HasConstraintName("FK__ShippingI__order__4E88ABD4");
+        });
+
+        modelBuilder.Entity<Store>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__Store__3213E83F4A53808C");
+
+            entity.ToTable("Store");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.BannerImageUrl).HasColumnName("bannerImageURL");
+            entity.Property(e => e.Description).HasColumnName("description");
+            entity.Property(e => e.SellerId).HasColumnName("sellerId");
+            entity.Property(e => e.StoreName)
+                .HasMaxLength(100)
+                .HasColumnName("storeName");
+
+            entity.HasOne(d => d.Seller).WithMany(p => p.Stores)
+                .HasForeignKey(d => d.SellerId)
+                .HasConstraintName("FK__Store__sellerId__6D0D32F4");
+        });
+
+        modelBuilder.Entity<SystemAnnouncement>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__SystemAn__3213E83FF110B2A5");
+
+            entity.ToTable("SystemAnnouncement");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.ContentHtml).HasColumnName("contentHtml");
+            entity.Property(e => e.RecipientCount).HasColumnName("recipientCount");
+            entity.Property(e => e.SentAt)
+                .HasDefaultValueSql("(getdate())")
+                .HasColumnType("datetime")
+                .HasColumnName("sentAt");
+            entity.Property(e => e.SentByAdminId).HasColumnName("sentByAdminId");
+            entity.Property(e => e.TargetEmail)
+                .HasMaxLength(100)
+                .HasColumnName("targetEmail");
+            entity.Property(e => e.TargetGroup)
+                .HasMaxLength(30)
+                .HasColumnName("targetGroup");
+            entity.Property(e => e.Title)
+                .HasMaxLength(255)
+                .HasColumnName("title");
+
+            entity.HasOne(d => d.SentByAdmin).WithMany(p => p.SystemAnnouncements)
+                .HasForeignKey(d => d.SentByAdminId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK__SystemAnn__sentB__1332DBDC");
+        });
+
+        modelBuilder.Entity<User>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__User__3213E83F773ABA9D");
+
+            entity.ToTable("User");
+
+            entity.HasIndex(e => e.Email, "UQ__User__AB6E61644631C5B1").IsUnique();
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.AvatarUrl).HasColumnName("avatarURL");
+            entity.Property(e => e.Email)
+                .HasMaxLength(100)
+                .HasColumnName("email");
+            entity.Property(e => e.Password)
+                .HasMaxLength(255)
+                .HasColumnName("password");
+            entity.Property(e => e.Role)
+                .HasMaxLength(20)
+                .HasColumnName("role");
+            entity.Property(e => e.Username)
+                .HasMaxLength(100)
+                .HasColumnName("username");
+        });
+
+        modelBuilder.Entity<UserModeration>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__UserMode__3213E83F3715D2F0");
+
+            entity.ToTable("UserModeration");
+
+            entity.HasIndex(e => e.UserId, "UQ__UserMode__CB9A1CFE2FCDF2D6").IsUnique();
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.ApprovalStatus)
+                .HasMaxLength(20)
+                .HasDefaultValue("Approved")
+                .HasColumnName("approvalStatus");
+            entity.Property(e => e.IsLocked).HasColumnName("isLocked");
+            entity.Property(e => e.LockReason)
+                .HasMaxLength(500)
+                .HasColumnName("lockReason");
+            entity.Property(e => e.ModeratedAt)
+                .HasColumnType("datetime")
+                .HasColumnName("moderatedAt");
+            entity.Property(e => e.ModeratedByAdminId).HasColumnName("moderatedByAdminId");
+            entity.Property(e => e.RegisteredAt)
+                .HasDefaultValueSql("(getdate())")
+                .HasColumnType("datetime")
+                .HasColumnName("registeredAt");
+            entity.Property(e => e.UserId).HasColumnName("userId");
+
+            entity.HasOne(d => d.ModeratedByAdmin).WithMany(p => p.UserModerationModeratedByAdmins)
+                .HasForeignKey(d => d.ModeratedByAdminId)
+                .HasConstraintName("FK__UserModer__moder__787EE5A0");
+
+            entity.HasOne(d => d.User).WithOne(p => p.UserModerationUser)
+                .HasForeignKey<UserModeration>(d => d.UserId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK__UserModer__userI__75A278F5");
+        });
+
+        OnModelCreatingPartial(modelBuilder);
+    }
+
+    partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
+}
