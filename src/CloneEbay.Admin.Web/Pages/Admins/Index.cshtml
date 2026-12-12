@@ -1,0 +1,97 @@
+@page
+@model CloneEbay.Admin.Web.Pages.Admins.IndexModel
+@{
+    ViewData["Title"] = "Phân quyền Admin nội bộ";
+}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card table-card">
+            <div class="card-header bg-white py-3 fw-semibold">
+                <i class="bi bi-person-badge me-2 text-primary"></i>Danh sách tài khoản Admin
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Tài khoản</th>
+                            <th>Vai trò &amp; IP cho phép</th>
+                            <th class="text-center">2FA</th>
+                            <th>Đăng nhập cuối</th>
+                            <th>Cập nhật</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var a in Model.Admins)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">@a.Username</div>
+                                    <small class="text-muted">@a.Email</small>
+                                </td>
+                                <td colspan="4">
+                                    <form method="post" asp-page-handler="UpdateRole" class="row g-2 align-items-center">
+                                        <input type="hidden" name="targetAdminId" value="@a.UserId" />
+                                        <div class="col-md-4">
+                                            <select name="newAdminType" class="form-select form-select-sm mb-1">
+                                                <option value="SuperAdmin" selected="@(a.AdminType == "SuperAdmin")">SuperAdmin</option>
+                                                <option value="Monitor" selected="@(a.AdminType == "Monitor")">Monitor</option>
+                                                <option value="Support" selected="@(a.AdminType == "Support")">Support</option>
+                                            </select>
+                                            <input type="text" name="allowedIps" value="@a.AllowedIps" class="form-control form-control-sm" placeholder="IP whitelist..." />
+                                        </div>
+                                        <div class="col-md-2 text-center">
+                                            <span class="badge @(a.IsTwoFactorEnabled ? "bg-success" : "bg-secondary")">
+                                                @(a.IsTwoFactorEnabled ? "Bật 2FA" : "Tắt 2FA")
+                                            </span>
+                                        </div>
+                                        <div class="col-md-3 small text-muted">
+                                            @(a.LastLoginAt?.ToString("dd/MM HH:mm") ?? "Chưa đăng nhập")
+                                            <div><code>@a.LastLoginIp</code></div>
+                                        </div>
+                                        <div class="col-md-3 text-end">
+                                            <button type="submit" class="btn btn-sm btn-outline-primary">Lưu quyền</button>
+                                        </div>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card table-card">
+            <div class="card-header bg-white py-3 fw-semibold">
+                <i class="bi bi-person-plus me-2 text-success"></i>Thêm Admin mới
+            </div>
+            <div class="card-body">
+                <form method="post" asp-page-handler="Create">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Username</label>
+                        <input asp-for="NewUsername" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Email</label>
+                        <input asp-for="NewEmail" type="email" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Mật khẩu khởi tạo</label>
+                        <input asp-for="NewPassword" type="password" class="form-control" value="123456" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Loại Admin</label>
+                        <select asp-for="NewAdminType" class="form-select">
+                            <option value="Monitor">Monitor (Giám sát nội dung)</option>
+                            <option value="Support">Support (Xử lý User &amp; Tranh chấp)</option>
+                            <option value="SuperAdmin">SuperAdmin (Toàn quyền)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Tạo tài khoản Admin</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
