@@ -9,6 +9,7 @@ public interface IAdminRepository
     Task<User?> GetAdminByIdAsync(int userId);
     Task<List<AdminAccountDto>> GetAllAdminsAsync();
     Task UpdateAdminProfileAsync(AdminAccountProfile profile);
+    Task UpdateUserAsync(User user);
     Task<int> CreateAdminAsync(User user, AdminAccountProfile profile, UserModeration moderation);
 }
 

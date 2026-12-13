@@ -31,3 +31,15 @@ public class TwoFactorSetupDto
     public string QrCodeBase64 { get; set; } = string.Empty;
     public bool IsEnabled { get; set; }
 }
+
+public class AdminProfileDto
+{
+    public int UserId { get; set; }
+    public string Username { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string? AvatarUrl { get; set; }
+    public string AdminType { get; set; } = string.Empty;
+    public bool IsTwoFactorEnabled { get; set; }
+    public DateTime? LastLoginAt { get; set; }
+    public string? LastLoginIp { get; set; }
+}

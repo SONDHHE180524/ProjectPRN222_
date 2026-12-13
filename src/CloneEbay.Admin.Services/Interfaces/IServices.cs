@@ -35,6 +35,9 @@ public interface IAuthAdminService
     Task<List<AdminAccountDto>> GetAllAdminsAsync();
     Task<ServiceResult> UpdateAdminRoleAsync(int actorAdminId, int targetAdminId, string newAdminType, string? allowedIps, string? ipAddress);
     Task<ServiceResult> CreateAdminAsync(int actorAdminId, string username, string email, string password, string adminType, string? ipAddress);
+    Task<AdminProfileDto?> GetProfileAsync(int userId);
+    Task<ServiceResult> UpdateProfileAsync(int userId, string username, string? avatarUrl, string? ipAddress);
+    Task<ServiceResult> ChangePasswordAsync(int userId, string currentPassword, string newPassword, string confirmPassword, string? ipAddress);
 }
 
 public interface IUserModerationService
