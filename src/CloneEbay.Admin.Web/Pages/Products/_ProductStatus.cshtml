@@ -1,0 +1,13 @@
+@model string
+@switch (Model)
+{
+    case ProductModerationStatuses.Active:
+        <span class="badge text-bg-success">Đang hiển thị</span>
+        break;
+    case ProductModerationStatuses.Hidden:
+        <span class="badge text-bg-warning">Đã ẩn</span>
+        break;
+    case ProductModerationStatuses.Removed:
+        <span class="badge text-bg-danger">Đã xóa</span>
+        break;
+}
