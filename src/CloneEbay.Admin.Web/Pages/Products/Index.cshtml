@@ -1,0 +1,59 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Kiểm duyệt sản phẩm";
+    var results = Model.Results;
+    var returnUrl = Request.Path + Request.QueryString.ToString();
+}
+<form method="get" class="card border-0 shadow-sm p-3 mb-4">
+    <div class="row g-2 align-items-end">
+        <div class="col-lg"><label asp-for="Search" class="form-label">Sản phẩm hoặc người bán</label>
+            <input asp-for="Search" type="search" class="form-control" maxlength="150" placeholder="Nhập từ khóa" /></div>
+        <div class="col-lg-2"><label asp-for="CategoryId" class="form-label">Danh mục</label>
+            <select asp-for="CategoryId" class="form-select"><option value="">Tất cả</option>
+                @foreach (var category in Model.Categories)
+                {
+                    <option value="@category.Id">@category.Name</option>
+                }
+            </select></div>
+        <div class="col-lg-2"><label asp-for="IsAuction" class="form-label">Hình thức</label>
+            <select asp-for="IsAuction" class="form-select"><option value="">Tất cả</option>
+                <option value="true">Đấu giá</option><option value="false">Mua ngay</option>
+            </select></div>
+        <div class="col-lg-2"><label asp-for="Status" class="form-label">Trạng thái</label>
+            <select asp-for="Status" class="form-select"><option value="">Tất cả</option>
+                <option value="Active">Đang hiển thị</option><option value="Hidden">Đã ẩn</option>
+                <option value="Removed">Đã xóa</option>
+            </select></div>
+        <div class="col-auto"><button class="btn btn-primary">Lọc</button> <a asp-page="Index" class="btn btn-outline-secondary">Đặt lại</a></div>
+    </div>
+</form>
+<div class="card border-0 shadow-sm p-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <strong>@results.TotalCount sản phẩm</strong>
+        <a asp-page="/Categories/Index">Quản lý danh mục</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light"><tr><th>Sản phẩm</th><th>Danh mục</th><th>Giá</th><th>Tồn kho</th><th>Trạng thái</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var item in results.Items)
+            {
+                <tr>
+                    <td><strong>@item.Title</strong><div class="small text-muted">@item.SellerName · @(item.IsAuction ? "Đấu giá" : "Mua ngay")</div></td>
+                    <td>@item.CategoryName</td>
+                    <td>@item.Price.ToString("N2")</td>
+                    <td>@item.StockQuantity</td>
+                    <td><partial name="_ProductStatus" model="item.ModerationStatus" /></td>
+                    <td class="text-end"><a class="btn btn-sm btn-outline-primary text-nowrap" asp-page="Details" asp-route-id="@item.Id" asp-route-returnUrl="@returnUrl">Chi tiết</a></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    @if (results.Items.Count == 0)
+    {
+        <p class="text-center text-muted py-4">Không có kết quả trên trang này. <a asp-page="Index">Xem tất cả</a></p>
+    }
+    <partial name="_Pagination" model="(results.PageNumber, results.TotalPages, results.TotalCount)" />
+</div>

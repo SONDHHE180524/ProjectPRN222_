@@ -9,7 +9,8 @@ public static class DependencyInjection
     public static IServiceCollection AddAdminServices(this IServiceCollection services)
     {
         // TODO (Cac thanh vien dang ky Service & Widget cua module minh tai day):
-        // services.AddScoped<IUserModerationService, UserModerationService>();
+        services.AddScoped<IUserModerationService, UserModerationService>();
+        services.AddScoped<IProductModerationService, ProductModerationService>();
 
         // TV1 (Auth/Security): 2FA/TOTP + Admin auth
         services.AddSingleton<ITotpService, TotpService>();
