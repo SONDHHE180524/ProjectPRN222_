@@ -54,6 +54,12 @@ public class AdminRepository : IAdminRepository
         await _context.SaveChangesAsync();
     }
 
+    public async Task UpdateUserAsync(User user)
+    {
+        _context.Users.Update(user);
+        await _context.SaveChangesAsync();
+    }
+
     public async Task<int> CreateAdminAsync(User user, AdminAccountProfile profile, UserModeration moderation)
     {
         _context.Users.Add(user);

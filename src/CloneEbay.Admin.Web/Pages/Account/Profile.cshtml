@@ -1,0 +1,164 @@
+@page
+@model CloneEbay.Admin.Web.Pages.Account.ProfileModel
+@{
+    ViewData["Title"] = "Hồ sơ cá nhân";
+}
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card table-card">
+            <div class="card-header bg-white py-3 fw-semibold">
+                <i class="bi bi-person-circle me-2 text-primary"></i>Thông tin tài khoản
+            </div>
+            <div class="card-body">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <img id="avatarPreview"
+                         src="@(string.IsNullOrWhiteSpace(Model.Profile?.AvatarUrl) ? "https://ui-avatars.com/api/?name=Admin&background=1B365D&color=fff" : Model.Profile!.AvatarUrl)"
+                         class="rounded-circle border" width="72" height="72" style="object-fit:cover;" alt="Avatar" />
+                    <div>
+                        <div class="fw-bold fs-5">@Model.Profile?.Username</div>
+                        <div class="text-muted small">@Model.Profile?.Email</div>
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">@Model.Profile?.AdminType</span>
+                    </div>
+                </div>
+
+                <form method="post" asp-page-handler="UpdateProfile" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Tên hiển thị</label>
+                        <input asp-for="Username" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Email đăng nhập</label>
+                        <input class="form-control" value="@Model.Profile?.Email" disabled />
+                        <div class="form-text">Email dùng để đăng nhập, không thay đổi tại đây.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Ảnh đại diện</label>
+                        <div class="border rounded p-3 bg-light">
+                            <div class="mb-2">
+                                <label class="form-label small mb-1">Chọn ảnh từ máy</label>
+                                <input asp-for="AvatarFile" type="file" accept="image/*" class="form-control form-control-sm" id="avatarFileInput" />
+                            </div>
+                            <div class="text-center text-muted small my-2">— hoặc dùng link URL —</div>
+                            <div>
+                                <label class="form-label small mb-1">Dán link ảnh (URL)</label>
+                                <input asp-for="AvatarUrl" class="form-control form-control-sm" id="avatarUrlInput" placeholder="https://..." />
+                            </div>
+                            <div class="form-text mt-2">Nếu chọn ảnh từ máy, hệ thống sẽ ưu tiên dùng ảnh đã tải lên.</div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i>Lưu hồ sơ
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card table-card mb-4">
+            <div class="card-header bg-white py-3 fw-semibold">
+                <i class="bi bi-shield-lock me-2 text-warning"></i>Đổi mật khẩu
+            </div>
+            <div class="card-body">
+                <form method="post" asp-page-handler="ChangePassword">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Mật khẩu hiện tại</label>
+                        <div class="input-group">
+                            <input asp-for="CurrentPassword" type="password" class="form-control" autocomplete="current-password" id="currentPassword" />
+                            <button class="btn btn-outline-secondary toggle-password" type="button" data-target="currentPassword" tabindex="-1" title="Hiện/ẩn mật khẩu">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Mật khẩu mới</label>
+                            <div class="input-group">
+                                <input asp-for="NewPassword" type="password" class="form-control" autocomplete="new-password" id="newPassword" />
+                                <button class="btn btn-outline-secondary toggle-password" type="button" data-target="newPassword" tabindex="-1" title="Hiện/ẩn mật khẩu">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Xác nhận mật khẩu mới</label>
+                            <div class="input-group">
+                                <input asp-for="ConfirmPassword" type="password" class="form-control" autocomplete="new-password" id="confirmPassword" />
+                                <button class="btn btn-outline-secondary toggle-password" type="button" data-target="confirmPassword" tabindex="-1" title="Hiện/ẩn mật khẩu">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-warning">
+                        <i class="bi bi-key me-1"></i>Đổi mật khẩu
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card table-card">
+            <div class="card-header bg-white py-3 fw-semibold">
+                <i class="bi bi-info-circle me-2 text-info"></i>Thông tin bảo mật
+            </div>
+            <div class="card-body">
+                <div class="row small">
+                    <div class="col-sm-6 mb-2"><span class="text-muted">Vai trò:</span> <strong>@Model.Profile?.AdminType</strong></div>
+                    <div class="col-sm-6 mb-2">
+                        <span class="text-muted">2FA:</span>
+                        @if (Model.Profile?.IsTwoFactorEnabled == true)
+                        {
+                            <span class="badge bg-success">Đã bật</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Chưa bật</span>
+                            <a asp-page="/Account/Setup2Fa" class="ms-1">Bật ngay</a>
+                        }
+                    </div>
+                    <div class="col-sm-6 mb-2"><span class="text-muted">Đăng nhập gần nhất:</span> <strong>@(Model.Profile?.LastLoginAt?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa có")</strong></div>
+                    <div class="col-sm-6 mb-2"><span class="text-muted">IP gần nhất:</span> <code>@(Model.Profile?.LastLoginIp ?? "-")</code></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    (function () {
+        const fileInput = document.getElementById('avatarFileInput');
+        const urlInput = document.getElementById('avatarUrlInput');
+        const preview = document.getElementById('avatarPreview');
+        if (fileInput) {
+            fileInput.addEventListener('change', function () {
+                const f = this.files && this.files[0];
+                if (!f) return;
+                const reader = new FileReader();
+                reader.onload = e => preview.src = e.target.result;
+                reader.readAsDataURL(f);
+            });
+        }
+        if (urlInput) {
+            urlInput.addEventListener('change', function () {
+                const v = (this.value || '').trim();
+                if (v && (!fileInput || !fileInput.files || !fileInput.files.length)) preview.src = v;
+            });
+        }
+
+        document.querySelectorAll('.toggle-password').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const input = document.getElementById(this.dataset.target);
+                if (!input) return;
+                const show = input.type === 'password';
+                input.type = show ? 'text' : 'password';
+                const icon = this.querySelector('i');
+                if (icon) icon.className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+            });
+        });
+    })();
+</script>
+}

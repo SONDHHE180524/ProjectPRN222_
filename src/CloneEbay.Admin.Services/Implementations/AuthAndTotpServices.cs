@@ -401,4 +401,68 @@ public class AuthAdminService : IAuthAdminService
 
         return ServiceResult.Ok($"Đã tạo tài khoản {adminType} mới: {email}");
     }
+    public async Task<AdminProfileDto?> GetProfileAsync(int userId)
+    {
+        var user = await _adminRepo.GetAdminByIdAsync(userId);
+        if (user?.AdminAccountProfile == null) return null;
+
+        return new AdminProfileDto
+        {
+            UserId = user.Id,
+            Username = user.Username ?? string.Empty,
+            Email = user.Email ?? string.Empty,
+            AvatarUrl = user.AvatarUrl,
+            AdminType = user.AdminAccountProfile.AdminType,
+            IsTwoFactorEnabled = user.AdminAccountProfile.IsTwoFactorEnabled,
+            LastLoginAt = user.AdminAccountProfile.LastLoginAt,
+            LastLoginIp = user.AdminAccountProfile.LastLoginIp
+        };
+    }
+
+    public async Task<ServiceResult> UpdateProfileAsync(int userId, string username, string? avatarUrl, string? ipAddress)
+    {
+        if (string.IsNullOrWhiteSpace(username))
+            return ServiceResult.Fail("Tên hiển thị không được để trống.");
+
+        var user = await _adminRepo.GetAdminByIdAsync(userId);
+        if (user == null)
+            return ServiceResult.Fail("Không tìm thấy tài khoản Admin.");
+
+        var oldUsername = user.Username;
+        var oldAvatar = user.AvatarUrl;
+        user.Username = username.Trim();
+        user.AvatarUrl = string.IsNullOrWhiteSpace(avatarUrl) ? null : avatarUrl.Trim();
+        await _adminRepo.UpdateUserAsync(user);
+
+        await _auditLog.LogSensitiveAsync(userId, "UPDATE_ADMIN_PROFILE", "User", userId, ipAddress,
+            new { OldUsername = oldUsername, NewUsername = user.Username, AvatarChanged = oldAvatar != user.AvatarUrl });
+
+        return ServiceResult.Ok("Đã cập nhật hồ sơ cá nhân.");
+    }
+
+    public async Task<ServiceResult> ChangePasswordAsync(int userId, string currentPassword, string newPassword, string confirmPassword, string? ipAddress)
+    {
+        if (string.IsNullOrWhiteSpace(currentPassword) || string.IsNullOrWhiteSpace(newPassword))
+            return ServiceResult.Fail("Vui lòng nhập đầy đủ mật khẩu hiện tại và mật khẩu mới.");
+        if (newPassword.Length < 6)
+            return ServiceResult.Fail("Mật khẩu mới phải có ít nhất 6 ký tự.");
+        if (newPassword != confirmPassword)
+            return ServiceResult.Fail("Xác nhận mật khẩu mới không khớp.");
+
+        var user = await _adminRepo.GetAdminByIdAsync(userId);
+        if (user == null || string.IsNullOrEmpty(user.Password))
+            return ServiceResult.Fail("Không tìm thấy tài khoản Admin.");
+
+        var verify = _hasher.VerifyHashedPassword(null!, user.Password, currentPassword);
+        if (verify == PasswordVerificationResult.Failed)
+            return ServiceResult.Fail("Mật khẩu hiện tại không chính xác.");
+
+        user.Password = _hasher.HashPassword(null!, newPassword);
+        await _adminRepo.UpdateUserAsync(user);
+
+        await _auditLog.LogSensitiveAsync(userId, "CHANGE_ADMIN_PASSWORD", "User", userId, ipAddress,
+            new { user.Email, Changed = true });
+
+        return ServiceResult.Ok("Đổi mật khẩu thành công.");
+    }
 }
