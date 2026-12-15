@@ -19,3 +19,10 @@ packages/
 *.nupkg
 .DS_Store
 Thumbs.db
+
+# Local environment variables
+.env
+.env.*
+!.env.example
+# JMeter generated test results and HTML reports
+deploy/jmeter/results/

@@ -5,7 +5,7 @@ services:
       ACCEPT_EULA: "Y"
       MSSQL_SA_PASSWORD: "${SA_PASSWORD:-Str0ng!Pass2026}"
     ports:
-      - "1433:1433"
+      - "${SQL_PORT:-1433}:1433"
     networks:
       - admin-net
     healthcheck:
