@@ -1,0 +1,15 @@
+.git
+.github
+.vs
+**/bin/
+**/obj/
+**/TestResults/
+**/*.user
+**/*.suo
+**/~$*
+database/
+Project Requiments/
+docs/
+tests/
+README.md
+Work_For_TeamMember.docx

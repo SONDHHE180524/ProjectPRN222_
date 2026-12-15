@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: cloneebay-admin-web
+  labels:
+    app: cloneebay-admin
+spec:
+  type: ClusterIP
+  selector:
+    app: cloneebay-admin
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      protocol: TCP
