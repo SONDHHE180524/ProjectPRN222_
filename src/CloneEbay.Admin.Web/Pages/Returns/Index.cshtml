@@ -1,0 +1,85 @@
+@page
+@model CloneEbay.Admin.Web.Pages.Returns.IndexModel
+@{
+    ViewData["Title"] = "Xét duyệt yêu cầu hoàn trả đơn hàng";
+}
+
+<div class="card table-card mb-4">
+    <div class="card-body">
+        <form method="get" class="d-flex gap-2 align-items-center">
+            <select asp-for="Status" class="form-select" style="max-width: 240px;">
+                <option value="">Tất cả trạng thái</option>
+                <option value="Pending">Chờ duyệt (Pending)</option>
+                <option value="Approved">Đã chấp nhận (Approved)</option>
+                <option value="Rejected">Đã từ chối (Rejected)</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Lọc</button>
+            <a asp-page="/Returns/Index" class="btn btn-outline-secondary">Xóa lọc</a>
+        </form>
+    </div>
+</div>
+
+<div class="card table-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Mã</th>
+                    <th>Đơn hàng</th>
+                    <th>Người yêu cầu</th>
+                    <th>Lý do hoàn trả</th>
+                    <th>Ngày gửi</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Xét duyệt</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model.Returns.Items)
+                {
+                    var badge = r.Status switch
+                    {
+                        "Pending" => "bg-warning text-dark",
+                        "Approved" => "bg-success",
+                        _ => "bg-danger"
+                    };
+                    <tr>
+                        <td class="fw-bold">#@r.Id</td>
+                        <td>
+                            <a asp-page="/Orders/Details" asp-route-id="@r.OrderId" class="fw-semibold text-decoration-none">Đơn #@r.OrderId</a>
+                            <div class="small text-muted">$@r.OrderTotal.ToString("N2") (@r.OrderStatus)</div>
+                        </td>
+                        <td>
+                            <div class="fw-semibold">@r.BuyerName</div>
+                            <small class="text-muted">@r.BuyerEmail</small>
+                        </td>
+                        <td style="max-width: 300px;" class="small">@r.Reason</td>
+                        <td class="small text-muted">@r.CreatedAt?.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td><span class="badge @badge">@r.Status</span></td>
+                        <td class="text-end">
+                            @if (r.Status == "Pending")
+                            {
+                                <form method="post" asp-page-handler="Process" class="d-inline">
+                                    <input type="hidden" name="returnId" value="@r.Id" />
+                                    <input type="hidden" name="approve" value="true" />
+                                    <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('Chấp nhận hoàn trả & hoàn tiền đơn này?')">Duyệt</button>
+                                </form>
+                                <form method="post" asp-page-handler="Process" class="d-inline">
+                                    <input type="hidden" name="returnId" value="@r.Id" />
+                                    <input type="hidden" name="approve" value="false" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Từ chối yêu cầu hoàn trả này?')">Từ chối</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">Đã xử lý</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer bg-white">
+        <partial name="_Pagination" model="(Model.Returns.PageNumber, Model.Returns.TotalPages, Model.Returns.TotalCount)" />
+    </div>
+</div>
