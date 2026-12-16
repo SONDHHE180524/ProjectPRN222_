@@ -21,6 +21,11 @@ public static class DependencyInjection
         services.AddSingleton<IEncryptionService, AesEncryptionService>();
         services.AddScoped<IAuditLogService, AuditLogService>();
 
+        // TV3 (Orders/Disputes/Returns)
+        services.AddScoped<IOrderService, OrderService>();
+        services.AddScoped<IDisputeService, DisputeService>();
+        services.AddScoped<IReturnRequestService, ReturnRequestService>();
+
         return services;
     }
 }
