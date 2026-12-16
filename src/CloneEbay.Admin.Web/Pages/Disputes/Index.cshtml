@@ -1,0 +1,102 @@
+@page
+@model CloneEbay.Admin.Web.Pages.Disputes.IndexModel
+@{
+    ViewData["Title"] = "Quản lý khiếu nại (Dispute)";
+}
+
+<div class="card table-card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Trạng thái khiếu nại</label>
+                <select asp-for="Status" class="form-select">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="Open">Mới mở (Open)</option>
+                    <option value="Under Review">Đang xem xét (Under Review)</option>
+                    <option value="Resolved">Đã phân xử (Resolved)</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Nhân viên phụ trách (Điều phối)</label>
+                <select asp-for="AssignedAdminId" class="form-select">
+                    <option value="">Tất cả</option>
+                    <option value="0">Chưa điều phối</option>
+                    @foreach (var s in Model.SupportAdmins)
+                    {
+                        <option value="@s.UserId">@s.Username (@s.AdminType)</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Lọc danh sách</button>
+                <a asp-page="/Disputes/Index" class="btn btn-outline-secondary">Xóa lọc</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card table-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Mã</th>
+                    <th>Đơn hàng</th>
+                    <th>Người khiếu nại</th>
+                    <th>Nội dung vấn đề</th>
+                    <th>Điều phối cho</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var d in Model.Disputes.Items)
+                {
+                    var badge = d.Status switch
+                    {
+                        "Open" => "bg-danger",
+                        "Under Review" => "bg-warning text-dark",
+                        _ => "bg-success"
+                    };
+                    <tr>
+                        <td class="fw-bold">#@d.Id</td>
+                        <td>
+                            <a asp-page="/Orders/Details" asp-route-id="@d.OrderId" class="fw-semibold text-decoration-none">Đơn #@d.OrderId</a>
+                            <div class="small text-muted">$@d.OrderTotal.ToString("N2")</div>
+                        </td>
+                        <td>
+                            <div class="fw-semibold">@d.RaisedByName</div>
+                            <small class="text-muted">@d.RaisedByEmail</small>
+                        </td>
+                        <td style="max-width: 280px;">
+                            <div class="small">@d.Description</div>
+                            @if (!string.IsNullOrEmpty(d.Resolution))
+                            {
+                                <div class="small text-success mt-1"><strong>Phán quyết:</strong> @d.Resolution</div>
+                            }
+                        </td>
+                        <td>
+                            @if (string.IsNullOrEmpty(d.AssignedAdminName))
+                            {
+                                <span class="badge bg-secondary-subtle text-secondary">Chưa phân công</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-info-subtle text-info">@d.AssignedAdminName</span>
+                            }
+                        </td>
+                        <td><span class="badge @badge">@d.Status</span></td>
+                        <td class="text-end">
+                            <a asp-page="/Disputes/Resolve" asp-route-id="@d.Id" class="btn btn-sm btn-primary">
+                                @(d.Status == "Resolved" ? "Xem hồ sơ" : "Điều phối / Phân xử")
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer bg-white">
+        <partial name="_Pagination" model="(Model.Disputes.PageNumber, Model.Disputes.TotalPages, Model.Disputes.TotalCount)" />
+    </div>
+</div>

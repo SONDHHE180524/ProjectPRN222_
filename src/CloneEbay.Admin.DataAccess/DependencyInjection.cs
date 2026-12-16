@@ -25,6 +25,11 @@ public static class DependencyInjection
         services.AddScoped<IAdminRepository, AdminRepository>();
         services.AddScoped<IAuditLogRepository, AuditLogRepository>();
 
+        // TV3 (Orders/Disputes/Returns)
+        services.AddScoped<IOrderRepository, OrderRepository>();
+        services.AddScoped<IDisputeRepository, DisputeRepository>();
+        services.AddScoped<IReturnRepository, ReturnRepository>();
+
         return services;
     }
 }
