@@ -1,0 +1,130 @@
+@page "{id:int}"
+@model CloneEbay.Admin.Web.Pages.Disputes.ResolveModel
+@{
+    ViewData["Title"] = $"Xử lý khiếu nại #{Model.Dispute?.Id}";
+    var d = Model.Dispute!;
+}
+
+<div class="mb-3">
+    <a asp-page="/Disputes/Index" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Quay lại danh sách</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card table-card mb-4">
+            <div class="card-header bg-white fw-semibold d-flex justify-content-between">
+                <span>Hồ sơ khiếu nại #@d.Id (Đơn hàng #@d.OrderId)</span>
+                <span class="badge @(d.Status == "Resolved" ? "bg-success" : d.Status == "Open" ? "bg-danger" : "bg-warning text-dark")">@d.Status</span>
+            </div>
+            <div class="card-body">
+                <p class="mb-2"><strong>Người khiếu nại:</strong> @d.RaisedByName (@d.RaisedByEmail)</p>
+                <p class="mb-2"><strong>Giá trị đơn:</strong> <span class="text-primary fw-bold">$@d.OrderTotal.ToString("N2")</span> (@d.PaymentMethod - @d.PaymentStatus)</p>
+                <div class="p-3 bg-light rounded border mb-3">
+                    <strong>Nội dung khiếu nại:</strong>
+                    <div class="mt-1">@d.Description</div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(d.Resolution))
+                {
+                    <div class="alert alert-success mb-0">
+                        <strong>Phán quyết cuối cùng:</strong> @d.Resolution
+                        <div class="small mt-1">Ngày giải quyết: @d.ResolvedAt?.ToString("dd/MM/yyyy HH:mm")</div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="card table-card mb-4">
+            <div class="card-header bg-white fw-semibold">Sản phẩm trong đơn hàng</div>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead class="table-light"><tr><th>Sản phẩm</th><th>Seller</th><th>SL</th><th class="text-end">Giá</th></tr></thead>
+                    <tbody>
+                        @foreach (var i in d.OrderItems)
+                        {
+                            <tr>
+                                <td>@i.ProductTitle</td>
+                                <td>@i.SellerName</td>
+                                <td>@i.Quantity</td>
+                                <td class="text-end">$@i.UnitPrice.ToString("N2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card table-card">
+            <div class="card-header bg-white fw-semibold"><i class="bi bi-chat-dots me-2"></i>Bằng chứng trao đổi giữa Buyer &amp; Seller</div>
+            <div class="card-body">
+                @if (d.RelatedMessages.Count == 0)
+                {
+                    <p class="text-muted small mb-0">Không có tin nhắn trao đổi nào.</p>
+                }
+                @foreach (var m in d.RelatedMessages)
+                {
+                    <div class="border-bottom pb-2 mb-2 small">
+                        <div class="d-flex justify-content-between">
+                            <strong>@m.SenderName</strong>
+                            <span class="text-muted">@m.Timestamp?.ToString("dd/MM/yyyy HH:mm")</span>
+                        </div>
+                        <div>@m.Content</div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        @if (d.Status != "Resolved")
+        {
+            <!-- Điều phối -->
+            <div class="card table-card mb-4">
+                <div class="card-header bg-white fw-semibold"><i class="bi bi-person-lines-fill me-2 text-info"></i>1. Điều phối nhân viên xử lý</div>
+                <div class="card-body">
+                    <form method="post" asp-page-handler="Assign">
+                        <input type="hidden" name="disputeId" value="@d.Id" />
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Giao cho Admin Support</label>
+                            <select name="targetAdminId" class="form-select" required>
+                                @foreach (var s in Model.SupportAdmins)
+                                {
+                                    <option value="@s.UserId" selected="@(d.AssignedAdminId == s.UserId)">@s.Username (@s.AdminType)</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Ghi chú điều phối</label>
+                            <input type="text" name="note" value="@d.AdminNotes" class="form-control" placeholder="VD: Nhờ kiểm tra hóa đơn nhập của Seller" />
+                        </div>
+                        <button type="submit" class="btn btn-info text-white w-100">Cập nhật điều phối</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Phân xử -->
+            <div class="card table-card border-primary">
+                <div class="card-header bg-primary text-white fw-semibold"><i class="bi bi-hammer me-2"></i>2. Phân xử cuối cùng</div>
+                <div class="card-body">
+                    <form method="post" asp-page-handler="Resolve">
+                        <input type="hidden" name="disputeId" value="@d.Id" />
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Kết quả phân xử</label>
+                            <select name="refundBuyer" class="form-select">
+                                <option value="true">Chấp nhận khiếu nại &amp; Hoàn tiền cho Buyer</option>
+                                <option value="false">Bác bỏ khiếu nại (Bảo vệ Seller)</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Nội dung giải quyết (Resolution)</label>
+                            <textarea name="resolutionText" class="form-control" rows="4" required placeholder="Nhập lý do phán quyết cuối cùng..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100" onclick="return confirm('Xác nhận chốt phán quyết khiếu nại này?')">
+                            Chốt phán quyết (Resolve)
+                        </button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+</div>
